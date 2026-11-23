@@ -107,6 +107,12 @@
       "startDate": "2027-04-07",
       "endDate": "2027-04-07",
       "isCompOff": false
+    },
+    {
+      "person": "Chetan Tuppad",
+      "startDate": "2027-02-18",
+      "endDate": "2027-02-19",
+      "isCompOff": false
     }
   ],
   "compOffs": {
@@ -425,5 +431,5 @@
     }
   ],
   "version": "1.0",
-  "lastUpdated": "2026-11-20T12:28:33.446Z"
+  "lastUpdated": "2026-11-23T08:29:51.809Z"
 }
