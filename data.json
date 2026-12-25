@@ -129,8 +129,8 @@
   ],
   "compOffs": {
     "Chetan Tuppad": {
-      "earned": 4,
-      "used": 4,
+      "earned": 0,
+      "used": 0,
       "balance": 0,
       "history": [
         {
@@ -276,12 +276,18 @@
           "days": 2,
           "date": "2026-11-17T08:20:59.284Z",
           "reason": "Leave from 2026-12-30 to 2026-12-31"
+        },
+        {
+          "type": "reset",
+          "days": 0,
+          "date": "2026-12-25T09:20:29.000Z",
+          "reason": "Comp-off balance reset (was earned 4, used 4, balance 0)"
         }
       ]
     },
     "Subham Srivastava": {
-      "earned": 2,
-      "used": 2,
+      "earned": 0,
+      "used": 0,
       "balance": 0,
       "history": [
         {
@@ -301,12 +307,18 @@
           "days": 1,
           "date": "2026-11-02T10:20:58.388Z",
           "reason": "Leave from 2026-11-16 to 2026-11-16"
+        },
+        {
+          "type": "reset",
+          "days": 0,
+          "date": "2026-12-25T09:20:29.000Z",
+          "reason": "Comp-off balance reset (was earned 2, used 2, balance 0)"
         }
       ]
     },
     "Afnaan Ladji": {
-      "earned": 2,
-      "used": 2,
+      "earned": 0,
+      "used": 0,
       "balance": 0,
       "history": [
         {
@@ -320,6 +332,12 @@
           "days": 2,
           "date": "2026-11-02T10:31:10.447Z",
           "reason": "Leave from 2026-11-05 to 2026-11-06"
+        },
+        {
+          "type": "reset",
+          "days": 0,
+          "date": "2026-12-25T09:20:29.000Z",
+          "reason": "Comp-off balance reset (was earned 2, used 2, balance 0)"
         }
       ]
     }
@@ -386,6 +404,6 @@
       "date": "2027-12-25"
     }
   ],
-  "version": "1.0",
-  "lastUpdated": "2026-11-23T08:32:14.607Z"
+  "version": "2.0",
+  "lastUpdated": "2026-12-25T09:20:29.000Z"
 }
