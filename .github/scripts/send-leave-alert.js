@@ -202,6 +202,43 @@ slackMessage.blocks.push({
     }
 });
 
+// ===== Next week heads-up =====
+const nextMonday = new Date(monday);
+nextMonday.setDate(monday.getDate() + 7);
+const nextSunday = new Date(nextMonday);
+nextSunday.setDate(nextMonday.getDate() + 6);
+nextSunday.setHours(23, 59, 59, 999);
+const nextMondayStr = toDateString(nextMonday);
+const nextSundayStr = toDateString(nextSunday);
+
+const leavesNextWeek = data.leaves
+    .filter(leave => leave.endDate >= nextMondayStr && leave.startDate <= nextSundayStr)
+    .sort((a, b) => a.startDate.localeCompare(b.startDate));
+const holidaysNextWeek = data.holidays
+    .filter(h => h.date >= nextMondayStr && h.date <= nextSundayStr)
+    .sort((a, b) => a.date.localeCompare(b.date));
+
+let nextWeekText = `*🔭 Next Week (${formatDate(nextMondayStr)} - ${formatDate(nextSundayStr)}):*\n\n`;
+if (leavesNextWeek.length === 0 && holidaysNextWeek.length === 0) {
+    nextWeekText += "✅ No planned leaves or holidays";
+} else {
+    leavesNextWeek.forEach(leave => {
+        const range = leave.startDate === leave.endDate
+            ? formatDate(leave.startDate)
+            : `${formatDate(leave.startDate)} - ${formatDate(leave.endDate)}`;
+        nextWeekText += `• 🌴 *${leave.person}* — ${range}\n`;
+    });
+    holidaysNextWeek.forEach(h => {
+        nextWeekText += `• 🎉 *${h.name}* — ${formatDate(h.date)}\n`;
+    });
+}
+
+slackMessage.blocks.push({ type: "divider" });
+slackMessage.blocks.push({
+    type: "section",
+    text: { type: "mrkdwn", text: nextWeekText }
+});
+
 // Add link to tracker
 slackMessage.blocks.push({
     type: "divider"

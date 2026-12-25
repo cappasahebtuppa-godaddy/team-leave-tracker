@@ -228,27 +228,55 @@
         minValue
     );
 
-    console.log('\n📋 Test Category: Calendar Color Classes\n');
+    console.log('\n📋 Test Category: Team Configuration & Colours\n');
 
-    // Test 9: Check CSS classes exist for team members
-    const styles = Array.from(document.styleSheets)
-        .flatMap(sheet => {
-            try {
-                return Array.from(sheet.cssRules || []);
-            } catch {
-                return [];
-            }
-        })
-        .map(rule => rule.selectorText)
-        .filter(Boolean);
+    // Test 9: Every team member in TEAM has calendar colours (colours now live in TEAM, not CSS classes)
+    const memberColours = (key) => {
+        const m = (typeof TEAM !== 'undefined' ? TEAM : []).find(t => t.key === key);
+        return !!(m && m.bg && m.border);
+    };
 
-    const hasChetan = styles.some(s => s.includes('.chetan'));
-    const hasSubham = styles.some(s => s.includes('.subham'));
-    const hasAfnaan = styles.some(s => s.includes('.afnaan'));
+    assert(memberColours('chetan'), 'TC-019: Chetan colour configured in TEAM', 'true', memberColours('chetan'));
+    assert(memberColours('subham'), 'TC-020: Subham colour configured in TEAM', 'true', memberColours('subham'));
+    assert(memberColours('afnaan'), 'TC-021: Afnaan colour configured in TEAM', 'true', memberColours('afnaan'));
 
-    assert(hasChetan, 'TC-019: Chetan color class exists', 'true', hasChetan);
-    assert(hasSubham, 'TC-020: Subham color class exists', 'true', hasSubham);
-    assert(hasAfnaan, 'TC-021: Afnaan color class exists', 'true', hasAfnaan);
+    // Dropdowns, comp-off cards and legend are generated from TEAM
+    const teamSize = typeof TEAM !== 'undefined' ? TEAM.length : 0;
+    const personOptions = document.querySelectorAll('#personSelect option[value]:not([value=""])').length;
+    const compOffOptions = document.querySelectorAll('#compOffPerson option[value]:not([value=""])').length;
+    const cards = document.querySelectorAll('#compoffCards .compoff-card').length;
+    assert(personOptions === teamSize, 'TC-019a: Leave dropdown built from TEAM', teamSize, personOptions);
+    assert(compOffOptions === teamSize, 'TC-019b: Comp-off dropdown built from TEAM', teamSize, compOffOptions);
+    assert(cards === teamSize, 'TC-019c: Comp-off cards built from TEAM', teamSize, cards);
+
+    console.log('\n📋 Test Category: Leave List & Calendar Enhancements\n');
+
+    // Upcoming leaves are sorted by start date
+    const upcomingDates = Array.from(document.querySelectorAll('#leavesList > .leave-item .leave-dates'))
+        .map(el => el.textContent.split(' - ')[0].split('/').reverse().map(p => p.padStart(2, '0')).join('-'));
+    const isSorted = upcomingDates.every((d, i) => i === 0 || upcomingDates[i - 1] <= d);
+    assert(isSorted, 'TC-019d: Upcoming leaves sorted by start date', 'sorted', upcomingDates.join(', '));
+
+    // Past leaves are in a collapsed section
+    const pastLeaves = leaves.filter(l => l.endDate < todayStr()).length;
+    const pastSection = document.querySelector('#leavesList .past-leaves');
+    assert(
+        pastLeaves === 0 || (pastSection && pastSection.querySelectorAll('.leave-item').length === pastLeaves),
+        'TC-019e: Past leaves grouped in collapsible section',
+        pastLeaves,
+        pastSection ? pastSection.querySelectorAll('.leave-item').length : 'no section'
+    );
+
+    // Today is highlighted when the current month is shown
+    const now = new Date();
+    if (currentMonth.getFullYear() === now.getFullYear() && currentMonth.getMonth() === now.getMonth()) {
+        const todayCells = document.querySelectorAll('#calendarGrid .calendar-day.today').length;
+        assert(todayCells === 1, 'TC-019f: Today highlighted on calendar', 1, todayCells);
+    }
+
+    // Per-person leave summary present for each member
+    const summaries = TEAM.filter(m => document.getElementById(`leaveTotal-${m.key}`)).length;
+    assert(summaries === teamSize, 'TC-019g: Per-person leave summary shown', teamSize, summaries);
 
     console.log('\n📋 Test Category: Configuration\n');
 
@@ -288,7 +316,7 @@
     const expectedHolidayCount = 14;
     assert(
         holidays.length >= expectedHolidayCount,
-        'TC-026: Pre-loaded 2026 holidays present',
+        'TC-026: Pre-loaded holidays present',
         `>=${expectedHolidayCount}`,
         holidays.length
     );
@@ -296,17 +324,17 @@
     // Check key holidays
     const diwali = holidays.find(h => h.name === 'Diwali');
     assert(
-        diwali && diwali.date === '2026-11-08',
+        diwali && diwali.date === '2027-10-29',
         'TC-027: Diwali on correct date',
-        '2026-11-08',
+        '2027-10-29',
         diwali ? diwali.date : 'not found'
     );
 
     const christmas = holidays.find(h => h.name === 'Christmas Day');
     assert(
-        christmas && christmas.date === '2026-12-25',
+        christmas && christmas.date === '2027-12-25',
         'TC-028: Christmas on correct date',
-        '2026-12-25',
+        '2027-12-25',
         christmas ? christmas.date : 'not found'
     );
 

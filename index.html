@@ -287,38 +287,70 @@
             border-color: var(--danger);
         }
 
-        /* Individual team member colors */
-        .calendar-day.chetan {
-            background: #dbeafe;
-            border-color: #3b82f6;
-        }
-
-        .calendar-day.subham {
-            background: #d1fae5;
-            border-color: #10b981;
-        }
-
-        .calendar-day.afnaan {
-            background: #fce7f3;
-            border-color: #ec4899;
-        }
-
         /* When two people are on leave, show striped pattern */
         .calendar-day.multiple {
             background: linear-gradient(135deg, #dbeafe 50%, #d1fae5 50%);
             border-color: var(--danger);
         }
 
-        .calendar-day.multiple.chetan-subham {
-            background: linear-gradient(135deg, #dbeafe 50%, #d1fae5 50%);
+        .calendar-day.today {
+            outline: 3px solid var(--text);
+            outline-offset: -3px;
+            font-weight: 700;
         }
 
-        .calendar-day.multiple.chetan-afnaan {
-            background: linear-gradient(135deg, #dbeafe 50%, #fce7f3 50%);
+        .calendar-day[title] {
+            cursor: help;
         }
 
-        .calendar-day.multiple.subham-afnaan {
-            background: linear-gradient(135deg, #d1fae5 50%, #fce7f3 50%);
+        .leave-section-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+            margin: 0.5rem 0;
+        }
+
+        .leave-item.ongoing {
+            border-left: 4px solid var(--success);
+        }
+
+        .ongoing-badge {
+            background: var(--success);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-left: 0.25rem;
+        }
+
+        .past-leaves {
+            margin-top: 1rem;
+        }
+
+        .past-leaves summary {
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            padding: 0.5rem 0;
+        }
+
+        .past-leaves .leave-item {
+            opacity: 0.65;
+        }
+
+        .compoff-leave-summary {
+            margin-top: 0.75rem;
+            padding-top: 0.75rem;
+            border-top: 1px solid rgba(255,255,255,0.3);
+            font-size: 0.8rem;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.25rem;
         }
 
         .legend {
@@ -340,21 +372,6 @@
             height: 20px;
             border-radius: 4px;
             border: 2px solid;
-        }
-
-        .legend-color.chetan {
-            background: #dbeafe;
-            border-color: #3b82f6;
-        }
-
-        .legend-color.subham {
-            background: #d1fae5;
-            border-color: #10b981;
-        }
-
-        .legend-color.afnaan {
-            background: #fce7f3;
-            border-color: #ec4899;
         }
 
         .legend-color.holiday {
@@ -543,7 +560,7 @@
             <div style="display: flex; justify-content: space-between; align-items: start;">
                 <div>
                     <h1>🏖️ Perimeter Protection Leave tracker</h1>
-                    <p class="subtitle">Chetan Tuppad • Subham Srivastava • Afnaan Ladji</p>
+                    <p class="subtitle" id="teamSubtitle"></p>
                 </div>
                 <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 0.5rem;">
                     <div style="display: flex; gap: 0.5rem;">
@@ -613,32 +630,8 @@
         </div>
 
         <h2 style="margin: 2rem 0 1rem 0; font-size: 1.5rem;">💼 Comp-Off Balance</h2>
-        <div class="compoff-cards">
-            <div class="compoff-card">
-                <h3>Chetan Tuppad</h3>
-                <div class="compoff-balance" id="compoff-chetan">0</div>
-                <div class="compoff-details">
-                    <span>Earned: <span id="earned-chetan">0</span></span>
-                    <span>Used: <span id="used-chetan">0</span></span>
-                </div>
-            </div>
-            <div class="compoff-card">
-                <h3>Subham Srivastava</h3>
-                <div class="compoff-balance" id="compoff-subham">0</div>
-                <div class="compoff-details">
-                    <span>Earned: <span id="earned-subham">0</span></span>
-                    <span>Used: <span id="used-subham">0</span></span>
-                </div>
-            </div>
-            <div class="compoff-card">
-                <h3>Afnaan Ladji</h3>
-                <div class="compoff-balance" id="compoff-afnaan">0</div>
-                <div class="compoff-details">
-                    <span>Earned: <span id="earned-afnaan">0</span></span>
-                    <span>Used: <span id="used-afnaan">0</span></span>
-                </div>
-            </div>
-        </div>
+        <!-- Cards are generated from the TEAM list in the script -->
+        <div class="compoff-cards" id="compoffCards"></div>
 
         <div class="grid">
             <div class="card">
@@ -650,12 +643,7 @@
                     <form id="compOffForm">
                         <div class="form-group">
                             <label>Team Member</label>
-                            <select id="compOffPerson" required>
-                                <option value="">Select person...</option>
-                                <option value="Chetan Tuppad">Chetan Tuppad</option>
-                                <option value="Subham Srivastava">Subham Srivastava</option>
-                                <option value="Afnaan Ladji">Afnaan Ladji</option>
-                            </select>
+                            <select id="compOffPerson" class="team-select" required></select>
                         </div>
                         <div class="form-group">
                             <label>Number of Days</label>
@@ -675,12 +663,7 @@
                 <form id="leaveForm">
                     <div class="form-group">
                         <label>Team Member</label>
-                        <select id="personSelect" required>
-                            <option value="">Select person...</option>
-                            <option value="Chetan Tuppad">Chetan Tuppad</option>
-                            <option value="Subham Srivastava">Subham Srivastava</option>
-                            <option value="Afnaan Ladji">Afnaan Ladji</option>
-                        </select>
+                        <select id="personSelect" class="team-select" required></select>
                     </div>
                     <div class="form-group">
                         <label>Start Date</label>
@@ -736,29 +719,78 @@
                 </div>
             </div>
             <div class="calendar-grid" id="calendarGrid"></div>
-            <div class="legend">
-                <div class="legend-item">
-                    <div class="legend-color chetan"></div>
-                    <span>Chetan Tuppad</span>
-                </div>
-                <div class="legend-item">
-                    <div class="legend-color subham"></div>
-                    <span>Subham Srivastava</span>
-                </div>
-                <div class="legend-item">
-                    <div class="legend-color afnaan"></div>
-                    <span>Afnaan Ladji</span>
-                </div>
-                <div class="legend-item">
-                    <div class="legend-color holiday"></div>
-                    <span>Public Holiday</span>
-                </div>
-            </div>
+            <!-- Team entries are generated from the TEAM list in the script -->
+            <div class="legend" id="calendarLegend"></div>
         </div>
     </div>
 
     <script>
-        const teamMembers = ['Chetan Tuppad', 'Subham Srivastava', 'Afnaan Ladji'];
+        // ===== Team configuration =====
+        // The single place to add, remove or rename a team member.
+        // key: short id used for element IDs; bg/border: calendar colours.
+        const TEAM = [
+            { name: 'Chetan Tuppad',     key: 'chetan', bg: '#dbeafe', border: '#3b82f6' },
+            { name: 'Subham Srivastava', key: 'subham', bg: '#d1fae5', border: '#10b981' },
+            { name: 'Afnaan Ladji',      key: 'afnaan', bg: '#fce7f3', border: '#ec4899' }
+        ];
+        const teamMembers = TEAM.map(m => m.name);
+        const memberByName = Object.fromEntries(TEAM.map(m => [m.name, m]));
+
+        function emptyCompOffs() {
+            return Object.fromEntries(TEAM.map(m => [m.name, { earned: 0, used: 0, balance: 0, history: [] }]));
+        }
+
+        // Make sure every current team member has a comp-off record
+        function normaliseCompOffs(data) {
+            const result = data || {};
+            TEAM.forEach(m => {
+                if (!result[m.name]) result[m.name] = { earned: 0, used: 0, balance: 0, history: [] };
+            });
+            return result;
+        }
+
+        function todayStr() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        // Build dropdowns, comp-off cards and legend from TEAM
+        function renderTeamUI() {
+            const options = '<option value="">Select person...</option>' +
+                TEAM.map(m => `<option value="${escapeHtml(m.name)}">${escapeHtml(m.name)}</option>`).join('');
+            document.querySelectorAll('.team-select').forEach(sel => { sel.innerHTML = options; });
+            document.getElementById('teamSubtitle').textContent = TEAM.map(m => m.name).join(' • ');
+
+            document.getElementById('compoffCards').innerHTML = TEAM.map(m => `
+                <div class="compoff-card">
+                    <h3>${escapeHtml(m.name)}</h3>
+                    <div class="compoff-balance" id="compoff-${m.key}">0</div>
+                    <div class="compoff-details">
+                        <span>Earned: <span id="earned-${m.key}">0</span></span>
+                        <span>Used: <span id="used-${m.key}">0</span></span>
+                    </div>
+                    <div class="compoff-leave-summary" title="Working days only (weekends and public holidays excluded)">
+                        <span>Leave <span class="leave-year"></span>: <strong id="leaveTotal-${m.key}">0</strong> days</span>
+                        <span>Taken <span id="leaveTaken-${m.key}">0</span> · Upcoming <span id="leaveUpcoming-${m.key}">0</span></span>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('calendarLegend').innerHTML = TEAM.map(m => `
+                <div class="legend-item">
+                    <div class="legend-color" style="background:${m.bg};border-color:${m.border}"></div>
+                    <span>${escapeHtml(m.name)}</span>
+                </div>
+            `).join('') + `
+                <div class="legend-item">
+                    <div class="legend-color holiday"></div>
+                    <span>Public Holiday</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background:transparent;border-color:var(--text)"></div>
+                    <span>Today</span>
+                </div>`;
+        }
         const GITHUB_REPO = 'cappasahebtuppa-godaddy/team-leave-tracker';
         const GITHUB_FILE_PATH = 'data.json';
         let currentFileSha = null;
@@ -795,11 +827,7 @@
 
         let leaves = [];
         let holidays = defaultHolidays;
-        let compOffs = {
-            "Chetan Tuppad": { earned: 0, used: 0, balance: 0, history: [] },
-            "Subham Srivastava": { earned: 0, used: 0, balance: 0, history: [] },
-            "Afnaan Ladji": { earned: 0, used: 0, balance: 0, history: [] }
-        };
+        let compOffs = emptyCompOffs();
         let currentMonth = new Date();
 
         // GitHub API functions
@@ -841,11 +869,7 @@
                 const content = JSON.parse(atob(data.content));
                 leaves = content.leaves || [];
                 holidays = content.holidays || defaultHolidays;
-                compOffs = content.compOffs || {
-                    "Chetan Tuppad": { earned: 0, used: 0, balance: 0, history: [] },
-                    "Subham Srivastava": { earned: 0, used: 0, balance: 0, history: [] },
-                    "Afnaan Ladji": { earned: 0, used: 0, balance: 0, history: [] }
-                };
+                compOffs = normaliseCompOffs(content.compOffs);
 
                 updateCompOffDisplay();
                 updateSyncStatus('', 'Synced with GitHub');
@@ -975,19 +999,44 @@
         }
 
         function updateCompOffDisplay() {
-            const nameMap = {
-                "Chetan Tuppad": "chetan",
-                "Subham Srivastava": "subham",
-                "Afnaan Ladji": "afnaan"
-            };
+            TEAM.forEach(m => {
+                const data = compOffs[m.name];
+                const el = document.getElementById(`compoff-${m.key}`);
+                if (!data || !el) return;
 
-            Object.keys(compOffs).forEach(person => {
-                const shortName = nameMap[person];
-                const data = compOffs[person];
+                el.textContent = data.balance.toFixed(1);
+                document.getElementById(`earned-${m.key}`).textContent = data.earned.toFixed(1);
+                document.getElementById(`used-${m.key}`).textContent = data.used.toFixed(1);
+            });
+        }
 
-                document.getElementById(`compoff-${shortName}`).textContent = data.balance.toFixed(1);
-                document.getElementById(`earned-${shortName}`).textContent = data.earned.toFixed(1);
-                document.getElementById(`used-${shortName}`).textContent = data.used.toFixed(1);
+        // Working days (Mon–Fri, not a public holiday) within a leave
+        function workingDates(start, end) {
+            const holidaySet = new Set(holidays.map(h => h.date));
+            return getDatesInRange(start, end).filter(d => {
+                const [y, mo, da] = d.split('-').map(Number);
+                const dow = new Date(y, mo - 1, da).getDay();
+                return dow !== 0 && dow !== 6 && !holidaySet.has(d);
+            });
+        }
+
+        // Per-person leave summary for the current year
+        function updateLeaveSummary() {
+            const today = todayStr();
+            const year = today.slice(0, 4);
+            document.querySelectorAll('.leave-year').forEach(el => { el.textContent = year; });
+
+            TEAM.forEach(m => {
+                let taken = 0, upcoming = 0;
+                leaves.filter(l => l.person === m.name).forEach(l => {
+                    workingDates(l.startDate, l.endDate)
+                        .filter(d => d.startsWith(year))
+                        .forEach(d => { if (d < today) taken++; else upcoming++; });
+                });
+                const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+                set(`leaveTotal-${m.key}`, taken + upcoming);
+                set(`leaveTaken-${m.key}`, taken);
+                set(`leaveUpcoming-${m.key}`, upcoming);
             });
         }
 
@@ -1042,18 +1091,52 @@
                 return;
             }
 
-            container.innerHTML = leaves.map((leave, index) => `
-                <div class="leave-item">
+            const today = todayStr();
+
+            // Keep the original array index so Delete removes the right entry
+            const indexed = leaves.map((leave, index) => ({ leave, index }))
+                .sort((a, b) => a.leave.startDate.localeCompare(b.leave.startDate)
+                    || a.leave.person.localeCompare(b.leave.person));
+
+            const upcoming = indexed.filter(x => x.leave.endDate >= today);
+            const past = indexed.filter(x => x.leave.endDate < today).reverse(); // most recent first
+
+            const renderItem = ({ leave, index }) => {
+                const days = calculateDays(leave.startDate, leave.endDate);
+                const ongoing = leave.startDate <= today && leave.endDate >= today;
+                const dates = leave.startDate === leave.endDate
+                    ? formatDateString(leave.startDate)
+                    : `${formatDateString(leave.startDate)} - ${formatDateString(leave.endDate)}`;
+                return `
+                <div class="leave-item${ongoing ? ' ongoing' : ''}">
                     <div class="leave-info">
-                        <div class="leave-person">${escapeHtml(leave.person)}${leave.isCompOff ? ' <span style="background: #9b59b6; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: bold;">COMP-OFF</span>' : ''}</div>
-                        <div class="leave-dates">${formatDateString(leave.startDate)} - ${formatDateString(leave.endDate)}</div>
+                        <div class="leave-person">${escapeHtml(leave.person)}${leave.isCompOff ? ' <span style="background: #9b59b6; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: bold;">COMP-OFF</span>' : ''}${ongoing ? '<span class="ongoing-badge">ON LEAVE NOW</span>' : ''}</div>
+                        <div class="leave-dates">${dates}</div>
                     </div>
                     <div style="display: flex; align-items: center;">
-                        <span class="leave-duration">${calculateDays(leave.startDate, leave.endDate)} day${calculateDays(leave.startDate, leave.endDate) !== 1 ? 's' : ''}</span>
+                        <span class="leave-duration">${days} day${days !== 1 ? 's' : ''}</span>
                         <button class="delete-btn" onclick="deleteLeave(${index})">Delete</button>
                     </div>
-                </div>
-            `).join('');
+                </div>`;
+            };
+
+            // Preserve whether the past section was open across re-renders (auto-sync runs every 30s)
+            const wasOpen = container.querySelector('.past-leaves')?.open || false;
+
+            let html = '<div class="leave-section-label">Upcoming &amp; current</div>';
+            html += upcoming.length
+                ? upcoming.map(renderItem).join('')
+                : '<div class="empty-state">No upcoming leaves</div>';
+
+            if (past.length) {
+                html += `
+                <details class="past-leaves"${wasOpen ? ' open' : ''}>
+                    <summary>Past leaves (${past.length})</summary>
+                    ${past.map(renderItem).join('')}
+                </details>`;
+            }
+
+            container.innerHTML = html;
         }
 
         function renderHolidays() {
@@ -1078,6 +1161,7 @@
             document.getElementById('totalLeaves').textContent = leaves.length;
             document.getElementById('publicHolidays').textContent = holidays.length;
             document.getElementById('coverageRate').textContent = '100%'; // Always 100% due to validation
+            updateLeaveSummary();
         }
 
         function renderCalendar() {
@@ -1104,6 +1188,8 @@
                 html += '<div></div>';
             }
 
+            const today = todayStr();
+
             // Days of month
             for (let day = 1; day <= daysInMonth; day++) {
                 // Format date string without timezone conversion
@@ -1116,38 +1202,39 @@
                 });
 
                 let className = 'calendar-day';
+                let style = '';
                 let content = `<div class="day-number">${day}</div>`;
+                const holiday = isHoliday ? holidays.find(h => h.date === dateStr) : null;
+
+                if (dateStr === today) className += ' today';
 
                 if (isHoliday) {
                     className += ' holiday';
-                    const holiday = holidays.find(h => h.date === dateStr);
-                    content += `<div class="day-label">${holiday.name}</div>`;
+                    content += `<div class="day-label">${escapeHtml(holiday.name)}</div>`;
                 } else if (leavesOnDate.length > 0) {
+                    // Colours come from TEAM; split the cell evenly between people on leave
+                    const colours = leavesOnDate.map(l => (memberByName[l.person] || { bg: '#e5e7eb', border: '#9ca3af' }));
                     if (leavesOnDate.length === 1) {
-                        // Single person on leave - apply their color
-                        const person = leavesOnDate[0].person;
-                        const isCompOff = leavesOnDate[0].isCompOff;
-                        if (person === 'Chetan Tuppad') {
-                            className += ' chetan';
-                        } else if (person === 'Subham Srivastava') {
-                            className += ' subham';
-                        } else if (person === 'Afnaan Ladji') {
-                            className += ' afnaan';
-                        }
-                        content += `<div class="day-label">${person.split(' ')[0]}${isCompOff ? ' 💼' : ''}</div>`;
-                    } else if (leavesOnDate.length === 2) {
-                        // Two people on leave - apply striped pattern
+                        style = `background:${colours[0].bg};border-color:${colours[0].border};`;
+                    } else {
                         className += ' multiple critical';
-                        const person1 = leavesOnDate[0].person.split(' ')[0].toLowerCase();
-                        const person2 = leavesOnDate[1].person.split(' ')[0].toLowerCase();
-                        className += ` ${person1}-${person2}`;
-                        const compOffIndicator1 = leavesOnDate[0].isCompOff ? ' 💼' : '';
-                        const compOffIndicator2 = leavesOnDate[1].isCompOff ? ' 💼' : '';
-                        content += `<div class="day-label">${leavesOnDate[0].person.split(' ')[0]}${compOffIndicator1} + ${leavesOnDate[1].person.split(' ')[0]}${compOffIndicator2}</div>`;
+                        const step = 100 / colours.length;
+                        const stops = colours.map((c, i) => `${c.bg} ${i * step}% ${(i + 1) * step}%`).join(', ');
+                        style = `background:linear-gradient(135deg, ${stops});`;
                     }
+                    content += `<div class="day-label">${leavesOnDate
+                        .map(l => escapeHtml(l.person.split(' ')[0]) + (l.isCompOff ? ' 💼' : ''))
+                        .join(' + ')}</div>`;
                 }
 
-                html += `<div class="${className}">${content}</div>`;
+                // Hover tooltip: holiday and everyone away that day
+                const tipLines = [];
+                if (dateStr === today) tipLines.push('Today');
+                if (holiday) tipLines.push(`🎉 ${holiday.name}`);
+                leavesOnDate.forEach(l => tipLines.push(`🌴 ${l.person} on leave${l.isCompOff ? ' (comp-off)' : ''}`));
+                const title = tipLines.length ? ` title="${escapeHtml(tipLines.join('\n'))}"` : '';
+
+                html += `<div class="${className}"${style ? ` style="${style}"` : ''}${title}>${content}</div>`;
             }
 
             grid.innerHTML = html;
@@ -1367,6 +1454,7 @@
         }
 
         // Initialize on page load
+        renderTeamUI();
         initializeApp();
 
         // Export data to JSON file
