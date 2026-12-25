@@ -274,10 +274,6 @@
         assert(todayCells === 1, 'TC-019f: Today highlighted on calendar', 1, todayCells);
     }
 
-    // Per-person leave summary present for each member
-    const summaries = TEAM.filter(m => document.getElementById(`leaveTotal-${m.key}`)).length;
-    assert(summaries === teamSize, 'TC-019g: Per-person leave summary shown', teamSize, summaries);
-
     console.log('\n📋 Test Category: Configuration\n');
 
     // Test 10: GitHub configuration

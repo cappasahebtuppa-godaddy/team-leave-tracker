@@ -375,17 +375,6 @@
             opacity: 0.65;
         }
 
-        .compoff-leave-summary {
-            margin-top: 0.75rem;
-            padding-top: 0.75rem;
-            border-top: 1px solid rgba(255,255,255,0.3);
-            font-size: 0.8rem;
-            display: flex;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 0.25rem;
-        }
-
         .legend {
             display: flex;
             gap: 1.5rem;
@@ -592,7 +581,7 @@
         <header>
             <div style="display: flex; justify-content: space-between; align-items: start;">
                 <div>
-                    <h1>🏖️ Perimeter Protection Leave tracker<span class="version-badge" title="What's new in v2.0:&#10;• Leaves sorted by date, past leaves collapsed&#10;• Per-person leave summary for the year&#10;• Today highlighted + hover tooltips on calendar&#10;• Next-week section in Monday Slack alert&#10;• Comp-off balances reset">✨ v2.0 · Updated 25 Dec 2026</span></h1>
+                    <h1>🏖️ Perimeter Protection Leave tracker<span class="version-badge" title="What's new in v2.0:&#10;• Leaves sorted by date, past leaves collapsed&#10;• Today highlighted + hover tooltips on calendar&#10;• Next-week section in Monday Slack alert&#10;• Comp-off balances reset">✨ v2.0 · Updated 25 Dec 2026</span></h1>
                     <p class="subtitle" id="teamSubtitle"></p>
                 </div>
                 <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 0.5rem;">
@@ -801,10 +790,6 @@
                     <div class="compoff-details">
                         <span>Earned: <span id="earned-${m.key}">0</span></span>
                         <span>Used: <span id="used-${m.key}">0</span></span>
-                    </div>
-                    <div class="compoff-leave-summary" title="Working days only (weekends and public holidays excluded)">
-                        <span>Leave <span class="leave-year"></span>: <strong id="leaveTotal-${m.key}">0</strong> days</span>
-                        <span>Taken <span id="leaveTaken-${m.key}">0</span> · Upcoming <span id="leaveUpcoming-${m.key}">0</span></span>
                     </div>
                 </div>
             `).join('');
@@ -1042,37 +1027,6 @@
                 document.getElementById(`used-${m.key}`).textContent = data.used.toFixed(1);
             });
         }
-
-        // Working days (Mon–Fri, not a public holiday) within a leave
-        function workingDates(start, end) {
-            const holidaySet = new Set(holidays.map(h => h.date));
-            return getDatesInRange(start, end).filter(d => {
-                const [y, mo, da] = d.split('-').map(Number);
-                const dow = new Date(y, mo - 1, da).getDay();
-                return dow !== 0 && dow !== 6 && !holidaySet.has(d);
-            });
-        }
-
-        // Per-person leave summary for the current year
-        function updateLeaveSummary() {
-            const today = todayStr();
-            const year = today.slice(0, 4);
-            document.querySelectorAll('.leave-year').forEach(el => { el.textContent = year; });
-
-            TEAM.forEach(m => {
-                let taken = 0, upcoming = 0;
-                leaves.filter(l => l.person === m.name).forEach(l => {
-                    workingDates(l.startDate, l.endDate)
-                        .filter(d => d.startsWith(year))
-                        .forEach(d => { if (d < today) taken++; else upcoming++; });
-                });
-                const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-                set(`leaveTotal-${m.key}`, taken + upcoming);
-                set(`leaveTaken-${m.key}`, taken);
-                set(`leaveUpcoming-${m.key}`, upcoming);
-            });
-        }
-
         function getDatesInRange(start, end) {
             const dates = [];
             // Parse dates without timezone conversion
@@ -1194,7 +1148,6 @@
             document.getElementById('totalLeaves').textContent = leaves.length;
             document.getElementById('publicHolidays').textContent = holidays.length;
             document.getElementById('coverageRate').textContent = '100%'; // Always 100% due to validation
-            updateLeaveSummary();
         }
 
         function renderCalendar() {
