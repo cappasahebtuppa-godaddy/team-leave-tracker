@@ -46,8 +46,8 @@
         {
           "type": "earned",
           "days": 1,
-          "date": "2026-12-26T07:38:45.044Z",
-          "reason": "testing"
+          "date": "2026-12-26T07:38:54.332Z",
+          "reason": "test"
         }
       ]
     },
@@ -121,5 +121,5 @@
     }
   ],
   "version": "2.0",
-  "lastUpdated": "2026-12-26T07:38:45.044Z"
+  "lastUpdated": "2026-12-26T07:38:54.332Z"
 }
