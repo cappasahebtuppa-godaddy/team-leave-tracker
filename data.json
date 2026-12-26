@@ -39,14 +39,20 @@
       "history": []
     },
     "Subham Srivastava": {
-      "earned": 1,
+      "earned": 2,
       "used": 0,
-      "balance": 1,
+      "balance": 2,
       "history": [
         {
           "type": "earned",
           "days": 1,
           "date": "2026-12-26T07:38:54.332Z",
+          "reason": "test"
+        },
+        {
+          "type": "earned",
+          "days": 1,
+          "date": "2026-12-26T07:38:54.885Z",
           "reason": "test"
         }
       ]
@@ -121,5 +127,5 @@
     }
   ],
   "version": "2.0",
-  "lastUpdated": "2026-12-26T07:38:54.332Z"
+  "lastUpdated": "2026-12-26T07:38:54.886Z"
 }
