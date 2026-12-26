@@ -33,17 +33,10 @@
   ],
   "compOffs": {
     "Chetan Tuppad": {
-      "earned": 1,
+      "earned": 0,
       "used": 0,
-      "balance": 1,
-      "history": [
-        {
-          "type": "earned",
-          "days": 1,
-          "date": "2026-12-26T07:38:29.880Z",
-          "reason": "testing"
-        }
-      ]
+      "balance": 0,
+      "history": []
     },
     "Subham Srivastava": {
       "earned": 0,
@@ -121,5 +114,5 @@
     }
   ],
   "version": "2.0",
-  "lastUpdated": "2026-12-26T07:38:29.880Z"
+  "lastUpdated": "2026-12-26T07:38:36.719Z"
 }
