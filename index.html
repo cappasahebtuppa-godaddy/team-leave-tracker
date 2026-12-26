@@ -678,6 +678,8 @@
                         <button type="submit">➕ Add Comp-Off</button>
                     </form>
                 </div>
+                <h3 style="margin: 1rem 0 0.5rem 0; font-size: 1rem;">🗂️ Added Comp-Offs</h3>
+                <div id="compOffList"></div>
             </div>
 
             <div class="card">
@@ -1026,6 +1028,36 @@
                 document.getElementById(`earned-${m.key}`).textContent = data.earned.toFixed(1);
                 document.getElementById(`used-${m.key}`).textContent = data.used.toFixed(1);
             });
+            renderCompOffList();
+        }
+
+        // List every earned comp-off entry with a Delete button
+        function renderCompOffList() {
+            const container = document.getElementById('compOffList');
+            if (!container) return;
+            const entries = [];
+            TEAM.forEach(m => {
+                const data = compOffs[m.name];
+                if (!data) return;
+                data.history.forEach((h, i) => {
+                    if (h.type === 'earned') entries.push({ member: m, entry: h, index: i });
+                });
+            });
+            if (entries.length === 0) {
+                container.innerHTML = '<div class="empty-state">No comp-offs added yet</div>';
+                return;
+            }
+            entries.sort((a, b) => (b.entry.date || '').localeCompare(a.entry.date || ''));
+            container.innerHTML = entries.map(({ member, entry, index }) => `
+                <div class="holiday-item">
+                    <div class="holiday-info">
+                        <strong>${escapeHtml(member.name)}</strong> · ${entry.days} day(s)
+                        ${entry.reason ? ` - ${escapeHtml(entry.reason)}` : ''}
+                        ${entry.date ? `<span style="opacity:0.7;"> (added ${new Date(entry.date).toLocaleDateString()})</span>` : ''}
+                    </div>
+                    <button class="delete-btn" onclick="deleteCompOff('${member.key}', ${index})">Delete</button>
+                </div>
+            `).join('');
         }
         function getDatesInRange(start, end) {
             const dates = [];
@@ -1366,6 +1398,36 @@
                     updateCompOffDisplay();
                     showAlert('Leave deleted successfully! ✓', 'success');
                 }
+            }
+        };
+
+        window.deleteCompOff = async (memberKey, historyIndex) => {
+            const member = TEAM.find(m => m.key === memberKey);
+            const data = member && compOffs[member.name];
+            const entry = data && data.history[historyIndex];
+            if (!entry || entry.type !== 'earned') {
+                showAlert('Comp-off entry not found');
+                return;
+            }
+            if (data.balance - entry.days < 0) {
+                showAlert(`Cannot delete: ${member.name} has already used some of these comp-off days. Delete the comp-off leave first.`);
+                return;
+            }
+            if (!confirm(`Delete ${entry.days} comp-off day(s) for ${member.name}${entry.reason ? ` (${entry.reason})` : ''}?`)) return;
+
+            data.earned -= entry.days;
+            data.balance -= entry.days;
+            data.history.splice(historyIndex, 1);
+
+            const saved = await saveToGitHub();
+            if (saved) {
+                updateCompOffDisplay();
+                showAlert(`✓ Deleted ${entry.days} comp-off day(s) for ${member.name}`, 'success');
+            } else {
+                // Roll back the local change if the save failed
+                data.history.splice(historyIndex, 0, entry);
+                data.earned += entry.days;
+                data.balance += entry.days;
             }
         };
 
