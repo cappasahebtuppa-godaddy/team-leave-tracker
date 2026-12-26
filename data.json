@@ -39,17 +39,10 @@
       "history": []
     },
     "Subham Srivastava": {
-      "earned": 1,
+      "earned": 0,
       "used": 0,
-      "balance": 1,
-      "history": [
-        {
-          "type": "earned",
-          "days": 1,
-          "date": "2026-12-26T07:38:54.885Z",
-          "reason": "test"
-        }
-      ]
+      "balance": 0,
+      "history": []
     },
     "Afnaan Ladji": {
       "earned": 0,
@@ -121,5 +114,5 @@
     }
   ],
   "version": "2.0",
-  "lastUpdated": "2026-12-26T07:39:01.259Z"
+  "lastUpdated": "2026-12-26T07:39:04.859Z"
 }
