@@ -45,14 +45,20 @@
       "history": []
     },
     "Afnaan Ladji": {
-      "earned": 2,
+      "earned": 4,
       "used": 0,
-      "balance": 2,
+      "balance": 4,
       "history": [
         {
           "type": "earned",
           "days": 2,
           "date": "2026-12-26T07:39:18.165Z",
+          "reason": "testing"
+        },
+        {
+          "type": "earned",
+          "days": 2,
+          "date": "2026-12-26T07:39:18.571Z",
           "reason": "testing"
         }
       ]
@@ -121,5 +127,5 @@
     }
   ],
   "version": "2.0",
-  "lastUpdated": "2026-12-26T07:39:18.165Z"
+  "lastUpdated": "2026-12-26T07:39:18.571Z"
 }
