@@ -35,6 +35,12 @@
       "startDate": "2027-01-21",
       "endDate": "2027-01-22",
       "isCompOff": false
+    },
+    {
+      "person": "Subham Srivastava",
+      "startDate": "2027-01-25",
+      "endDate": "2027-01-25",
+      "isCompOff": false
     }
   ],
   "compOffs": {
@@ -120,5 +126,5 @@
     }
   ],
   "version": "2.0",
-  "lastUpdated": "2026-12-30T17:38:03.106Z"
+  "lastUpdated": "2026-12-30T17:38:22.605Z"
 }
